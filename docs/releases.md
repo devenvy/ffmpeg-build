@@ -80,6 +80,34 @@ asset alone does not add dependencies to GitHub's dependency graph. There are tw
   Rust packages. GitHub advisory matching varies by supported ecosystem; a successful submission is not a guarantee
   that Dependabot detects every native-library vulnerability. Do not relabel source builds as Conan/vcpkg packages.
 
+  Once the default branch has snapshots, dependency review and licence policy checks look for a snapshot from the
+  same detector on a pull request's head commit too, and wait for one. The reusable build workflow uploads each
+  build's SBOM as a small `sbom-<scope>-<release>-<target>` artifact next to its `dist-` artifact, so a pull
+  request's workflow can submit them after the builds without downloading the archives. On `pull_request` events the
+  action submits for the head commit. Use the same correlator as the default branch so the snapshots compare:
+
+  ```yaml
+  submit-sboms:
+    needs: native # the job that calls the reusable build workflow
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # the dependency submission API
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: sbom-*
+          path: sboms
+          merge-multiple: true
+      - uses: advanced-security/spdx-dependency-submission-action@b009efcf8b9d562a4569d2028c276522232e631f # v0.4.0
+        with:
+          filePath: sboms
+          filePattern: '*.spdx.json'
+          correlator: ffmpeg-build-release
+  ```
+
+  A pull request from a fork or from Dependabot gets a read-only token, so that job cannot submit for it. Submit those
+  from a `workflow_run` workflow in the base repository instead, with the artifacts of the run that built them.
+
 For independent format validation, install [SPDX tools](https://github.com/spdx/tools-python) in an isolated Python
 environment (`python -m pip install spdx-tools==0.8.5`) and run `pyspdxtools -i <build>.spdx.json`. The engine's CI
 runs this validator against generated inventories and combined bundles. [Inventory scope](building.md#software-bill-of-materials)

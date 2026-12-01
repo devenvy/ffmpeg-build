@@ -93,10 +93,36 @@ describe.skipIf(!bash)('reusable build artifact isolation', () => {
         .filter((step) => /actions\/(?:upload|download)-artifact@/.test(step.uses ?? ''))
         .map((step) => ({ job, selector: step.with?.['name'] ?? step.with?.['pattern'] })),
     );
-    expect(transfers.map((item) => item.job)).toEqual(['build', 'test', 'ios', 'ios', 'release']);
+    expect(transfers.map((item) => item.job)).toEqual([
+      'build',
+      'build',
+      'test',
+      'ios',
+      'ios',
+      'release',
+    ]);
     for (const transfer of transfers) {
       expect(transfer.selector, transfer.job).toContain(variable);
     }
     expect(transfers.find((item) => item.job === 'release')!.selector).toContain('{dist,ios}');
+  });
+
+  it("uploads each build's SBOM on its own, which none of the workflow's own downloads take", () => {
+    const uploads = workflow.jobs['build']!.steps.filter((step) =>
+      step.uses?.startsWith('actions/upload-artifact@'),
+    );
+    const sbom = uploads.find((step) => step.with?.['name']?.startsWith('sbom-'));
+    expect(sbom?.with).toMatchObject({
+      name: `sbom-${variable}-\${{ matrix.release }}-\${{ matrix.target }}`,
+      path: `\${{ runner.temp }}/dist/*.spdx.json`,
+      'if-no-files-found': 'error',
+    });
+    const downloads = Object.values(workflow.jobs).flatMap((job) =>
+      job.steps.filter((step) => step.uses?.startsWith('actions/download-artifact@')),
+    );
+    for (const download of downloads) {
+      const selector = download.with?.['name'] ?? download.with?.['pattern'] ?? '';
+      expect(selector).not.toMatch(/^(?:sbom|\*|\{[^}]*sbom)/);
+    }
   });
 });
