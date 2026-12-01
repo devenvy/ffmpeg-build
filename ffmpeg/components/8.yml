@@ -1,7 +1,7 @@
-# FFmpeg 8's components, as the configure of its newest release (8.1.3) lists them. A target's
+# FFmpeg 8's components, as the configure of its newest release (8.1.4) lists them. A target's
 # `components:` names are checked against these. Written by the nightly support check (scripts/ffmpeg-support.ts
 # --write): not edited by hand.
-release: 8.1.3
+release: 8.1.4
 decoders:
   - aac
   - aac_at
