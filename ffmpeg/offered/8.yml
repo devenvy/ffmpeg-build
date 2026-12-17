@@ -1,9 +1,9 @@
-# What FFmpeg 8's configure offers to turn on, read from its newest release (8.1.3): every external
+# What FFmpeg 8's configure offers to turn on, read from its newest release (8.1.4): every external
 # library and hardware option (configure's library lists and --help's library section), with its licence class.
 # Each is an option of ffmpeg/<major>.yml or an entry of ffmpeg/unsupported.yml (tests/ffmpeg-coverage.test.ts).
 # `flags:` is every other name configure takes after --enable-/--disable-. Written by the nightly support check
 # (scripts/ffmpeg-support.ts --write): not edited by hand.
-release: 8.1.3
+release: 8.1.4
 options:
   alsa: { lists: [external-autodetect] }
   amf: { lists: [hwaccel-autodetect] }
