@@ -3,10 +3,10 @@
 # An arm64 image: it runs natively on an arm64 host and under qemu on an x64 one, as upstream builds it on arm64
 # runners. Artifacts link libgcc and libstdc++ statically, so they run on any musl system. The library cache keys on
 # this image's Docker ID.
-FROM --platform=linux/arm64 mirror.gcr.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS toolchain
+FROM --platform=linux/arm64 mirror.gcr.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS toolchain
 RUN apk add --no-cache gettext-dev
 FROM --platform=linux/arm64 mirror.gcr.io/library/node:24.23.0-alpine3.23@sha256:5628fc5dfc8988bba1d56977ef27a39c4d42e3f33f6cf59c207e19e1379c8b35 AS node
-FROM --platform=linux/arm64 mirror.gcr.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM --platform=linux/arm64 mirror.gcr.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 COPY --from=node /usr/local/ /usr/local/
 # Bootstrap data only: gettext-dev's GNU header conflicts with musl's native gettext implementation.
 COPY --from=toolchain /usr/share/gettext/ /usr/share/gettext/
