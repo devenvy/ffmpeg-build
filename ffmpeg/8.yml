@@ -13,7 +13,7 @@
 # scale_cuda. Support libraries (zlib, xml2, harfbuzz, the TLS options, ...) aren't in it: a target lists png, dash or
 # https itself, and `check` says which option each needs.
 major: 8
-releases: [8.0, 8.0.1, 8.0.2, 8.0.3, 8.1, 8.1.1, 8.1.2, 8.1.3]
+releases: [8.0, 8.0.1, 8.0.2, 8.0.3, 8.0.4, 8.1, 8.1.1, 8.1.2, 8.1.3, 8.1.4]
 auto-components:
   - cuda-nvcc
   - decklink
